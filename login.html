@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>VMS | Login</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: #08080c; color: white; height: 100vh; display: flex; align-items: center; justify-content: center; font-family: 'Inter', sans-serif; }
+        .login-card { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); border-radius: 25px; padding: 50px; width: 400px; }
+        .form-control { background: rgba(0,0,0,0.3); border: 1px solid #00f2ff; color: white; border-radius: 50px; padding: 12px 20px; }
+        .btn-neon { background: #00f2ff; color: black; font-weight: bold; border-radius: 50px; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="login-card text-center shadow-lg">
+        <h2 class="mb-4 fw-bold">VMS <span style="color:#00f2ff">CORE</span></h2>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, msg in messages %}<div class="small text-danger mb-3">{{msg}}</div>{% endfor %}
+        {% endwith %}
+        <form method="POST">
+            <input name="username" class="form-control mb-3" placeholder="Username" required autocomplete="off">
+            <input name="password" type="password" class="form-control mb-3" placeholder="Password" required>
+            <button type="submit" class="btn btn-neon w-100 py-2">SIGN IN</button>
+        </form>
+        <p class="mt-4 small text-secondary">Secured by Lightning-Glass UI</p>
+    </div>
+</body>
+</html>

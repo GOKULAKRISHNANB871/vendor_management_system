@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>VMS Core | Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root { --glass: rgba(255, 255, 255, 0.05); --neon: #00f2ff; }
+        body { background: radial-gradient(circle at top left, #1a1a2e, #0a0a12); color: white; font-family: 'Inter', sans-serif; min-height: 100vh; }
+        .glass-card { background: var(--glass); backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; }
+        .search-bar { background: rgba(0,0,0,0.2); border: 1px solid var(--neon); color: black !important; border-radius: 50px; }
+        
+        /* FIX: Makes placeholder text visible against dark inputs */
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.5) !important;
+            opacity: 1;
+        }
+        /* Fix for Select dropdown text color */
+        .form-select {
+            color: white !important;
+        }
+
+        .btn-neon { background: var(--neon); color: black; font-weight: bold; border-radius: 50px; }
+        .btn-neon:hover { box-shadow: 0 0 20px var(--neon); transform: scale(1.02); }
+        .table { color: white; border-color: rgba(255,255,255,0.1); }
+        .btn-del { color: #ff4d4d; border: 1px solid #ff4d4d; border-radius: 50px; transition: 0.3s; }
+        .btn-del:hover { background: #ff4d4d; color: white; box-shadow: 0 0 15px #ff4d4d; }
+    </style>
+</head>
+<body class="p-4 p-md-5">
+    <div class="container glass-card p-4 p-md-5">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-5 gap-3">
+            <h2 class="fw-bold m-0">VMS <span style="color:var(--neon)">PRO</span></h2>
+            <form action="/" method="GET" class="w-100 mx-md-4" style="max-width: 400px;">
+                <input name="search" class="form-control search-bar px-4" placeholder="Search vendors...">
+            </form>
+            <div class="d-flex gap-2">
+                <a href="/export" class="btn btn-outline-light rounded-pill"><i class="bi bi-download"></i></a>
+                <button class="btn btn-neon px-4" data-bs-toggle="modal" data-bs-target="#addModal">+ Onboard</button>
+                <a href="/logout" class="btn btn-outline-danger rounded-pill"><i class="bi bi-box-arrow-right"></i></a>
+            </div>
+        </div>
+
+        <div class="row mb-5 text-center g-3">
+            <div class="col-md-4"><div class="glass-card p-3"><h5>{{stats.total}}</h5><small class="text-secondary">TOTAL</small></div></div>
+            <div class="col-md-4"><div class="glass-card p-3"><h5 class="text-info">{{stats.active}}</h5><small class="text-secondary">ACTIVE</small></div></div>
+            <div class="col-md-4"><div class="glass-card p-3"><h5 class="text-warning">{{stats.pending}}</h5><small class="text-secondary">PENDING</small></div></div>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, msg in messages %}
+                <div class="alert alert-{{category}} bg-dark text-white border-0 rounded-4 mb-4">{{msg}}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="text-secondary small">
+                    <tr><th>VENDOR</th><th>CATEGORY</th><th>STATUS</th><th class="text-end">ACTIONS</th></tr>
+                </thead>
+                <tbody>
+                    {% for v in vendors %}
+                    <tr>
+                        <td><strong>{{v.name}}</strong><br><small class="text-secondary">{{v.email}}</small></td>
+                        <td>{{v.category}}</td>
+                        <td><span class="badge {% if v.status == 'Active' %}bg-info text-dark{% else %}bg-secondary{% endif %}">{{v.status}}</span></td>
+                        <td class="text-end">
+                            {% if v.status == 'Pending' %}<a href="/approve/{{v.id}}" class="btn btn-sm btn-outline-info rounded-pill me-2">Approve</a>{% endif %}
+                            <a href="/delete/{{v.id}}" onclick="return confirm('Purge data?')" class="btn btn-sm btn-del px-3">Delete</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="modal fade" id="addModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <form action="/add" method="POST" class="modal-content glass-card p-4" style="background: #0f1020;">
+                <h4 class="mb-4">Register Vendor</h4>
+                <input name="name" class="form-control bg-dark text-white border-secondary mb-3 px-3 py-2" placeholder="Company Name" required>
+                <input name="email" type="email" class="form-control bg-dark text-white border-secondary mb-3 px-3 py-2" placeholder="Email Address" required>
+                <select name="category" class="form-select bg-dark text-white border-secondary mb-4 px-3 py-2">
+                    <option>Software</option><option>Hardware</option><option>Services</option>
+                </select>
+                <button type="submit" class="btn btn-neon w-100 py-3">Register to System</button>
+            </form>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
